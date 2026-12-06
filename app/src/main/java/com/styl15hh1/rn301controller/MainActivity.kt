@@ -7,7 +7,6 @@ import com.styl15hh1.rn301controller.data.discovery.*
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.graphics.Color
@@ -22,7 +21,9 @@ class MainActivity : ComponentActivity() {
     override fun attachBaseContext(newBase: Context) { super.attachBaseContext(AndroidLocales.context(newBase)) }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
         val runtime = ReceiverRuntime.get(applicationContext)
         val settings = runtime.settings
         AndroidLocales.syncPlatform(this, settings)
@@ -35,12 +36,8 @@ class MainActivity : ComponentActivity() {
             val vm: ReceiverViewModel = viewModel(factory = factory)
             LaunchedEffect(vm) { vm.settings.language(settings.state.value.language) }
             val preferences by vm.settings.state.collectAsState()
-            val dark = when (preferences.appearance) {
-                Appearance.SYSTEM -> isSystemInDarkTheme()
-                Appearance.LIGHT -> false
-                Appearance.DARK -> true
-            }
-            ReceiverTheme(dark) {
+            KeepScreenOn(window, preferences.keepScreenOn)
+            ReceiverTheme(true) {
                 val lifecycle = LocalLifecycleOwner.current.lifecycle
                 DisposableEffect(lifecycle, vm) {
                     val observer = LifecycleEventObserver { _, event ->

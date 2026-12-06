@@ -36,8 +36,9 @@ fun sourceDrawable(id: String): Int = when (SourceProfile.icon(id)) {
 fun SourceTiles(sources: List<Source>, current: Source?, enabled: Boolean, select: (String) -> Unit) {
     val all = if (current != null && sources.none { it.id == current.id }) sources + current.copy(selectable = false) else sources
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val columns = SourceTileLayout.columns(maxWidth.value, LocalDensity.current.fontScale)
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        val columns = if (LocalSupportingLayout.current) ((maxWidth.value + 8) / (120 * LocalDensity.current.fontScale.coerceAtLeast(1f))).toInt().coerceIn(1,8)
+            else SourceTileLayout.columns(maxWidth.value, LocalDensity.current.fontScale)
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             all.chunked(columns).forEach { row ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     row.forEach { source ->

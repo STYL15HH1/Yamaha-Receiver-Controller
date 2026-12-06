@@ -51,18 +51,15 @@ class HomeUiTest {
         compose.onNodeWithText("Connected",substring=true).assertIsDisplayed()
         compose.onNodeWithText("Favorites").assertIsDisplayed()
         val heading=compose.onNodeWithText("Favorites")
-        val textLayouts=mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
-        heading.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult) { it(textLayouts) }
-        val layout=textLayouts.single()
-        assertEquals(layout.size.width / 2f,(layout.getLineLeft(0)+layout.getLineRight(0))/2f,1f)
         val headingBounds=heading.fetchSemanticsNode().boundsInRoot
-        assertEquals(compose.onRoot().fetchSemanticsNode().boundsInRoot.center.x,headingBounds.center.x,1f)
+        val sourceBounds=compose.onNodeWithTag("active_source_card").fetchSemanticsNode().boundsInRoot
+        assertEquals(sourceBounds.center.x,headingBounds.center.x,1f)
         compose.onNodeWithText("Test track").assertIsDisplayed()
         compose.onNodeWithText("CD").assertDoesNotExist()
         val favoritesY=compose.onNodeWithText("Favorites").fetchSemanticsNode().boundsInRoot.top
         val trackY=compose.onNodeWithText("Test track").fetchSemanticsNode().boundsInRoot.top
         val sourcesY=compose.onNodeWithContentDescription("Expand sources").fetchSemanticsNode().boundsInRoot.top
-        assertTrue(favoritesY<trackY && trackY<sourcesY)
+        assertTrue(trackY<favoritesY && favoritesY<sourcesY)
         val tuner=compose.onNodeWithText("Tuner").fetchSemanticsNode().boundsInRoot
         val optical=compose.onNodeWithText("Optical").fetchSemanticsNode().boundsInRoot
         assertEquals(optical.center.y,tuner.center.y,1f)

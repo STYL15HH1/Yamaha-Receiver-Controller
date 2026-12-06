@@ -13,6 +13,8 @@ import com.styl15hh1.rn301controller.data.model.LiveVolumeWriter
 import com.styl15hh1.rn301controller.data.settings.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 enum class ReceiverPage { HOME, SETTINGS, ABOUT, TUNER, PLAYER, BROWSER, CONNECTION, COMPATIBILITY }
 
@@ -26,6 +28,21 @@ class ReceiverViewModel(
     val status = repository.status
     val browser = repository.browser
     val tuner = repository.tuner
+    val receiverSession = repository.localReceiverSession
+    val confirmedRds = repository.confirmedRds
+    private val mutableLabelReceiver = MutableStateFlow<String?>(null)
+    val labelReceiver = mutableLabelReceiver.asStateFlow()
+    fun chooseLabelReceiver(id: String): Boolean {
+        if (status.value.connectionState != ConnectionState.CONNECTED || status.value.stale) return false
+        if (!settings.presetNames.bindIdentity(id, receiverSession.value.udn)) return false
+        mutableLabelReceiver.value = id
+        return true
+    }
+    fun createLabelReceiver(name: String): Boolean {
+        if (status.value.connectionState != ConnectionState.CONNECTED || status.value.stale) return false
+        val id = settings.presetNames.createProfile(name, receiverSession.value.udn) ?: return false
+        return chooseLabelReceiver(id)
+    }
     val player = repository.player
     private val liveVolume = LiveVolumeWriter(viewModelScope, repository::writeLiveVolume,
         repository::reconcileLiveVolume) {
@@ -43,11 +60,48 @@ class ReceiverViewModel(
     private var foreground: Job? = null
     private var actionJob: Job? = null
     private var scanJob: Job? = null
+    private val discoveryLock = Mutex()
+    private var identityJob: Job? = null
+    private var identityAttempt: String? = null
     private var addressEdited = false
     private var startupAttempted = false
     private val loaded = CompletableDeferred<String>()
 
     init {
+        viewModelScope.launch {
+            var token: String? = null
+            combine(receiverSession, status, settings.presetNames.state) { session, state, names ->
+                Triple(session, state, names)
+            }.collect { (session, state, names) ->
+                if (token != session.token) {
+                    identityJob?.cancel()
+                    mutableLabelReceiver.value = null
+                    token = session.token
+                }
+                val identified = settings.presetNames.identifiedProfile(session.udn)
+                if (identified != null) mutableLabelReceiver.value = identified
+                else if (session.udn != null) {
+                    // Migrate only a profile explicitly chosen in this live session.
+                    mutableLabelReceiver.value?.let { id ->
+                        if (!settings.presetNames.bindIdentity(id, session.udn)) mutableLabelReceiver.value = null
+                    }
+                }
+                if (session.udn == null && names.profiles.isNotEmpty() && discovery != null &&
+                    state.connectionState == ConnectionState.CONNECTED && !state.stale && identityAttempt != session.token) {
+                    identityAttempt = session.token
+                    identityJob = viewModelScope.launch {
+                        // One bounded verification per connection, never recurring polling.
+                        try {
+                            val result = discoveryLock.withLock { discovery.scan() }
+                            result.receivers.forEach { receiver ->
+                                repository.acceptDiscoveredIdentity(session.token, receiver.address, receiver.udn)
+                            }
+                        } catch (e: CancellationException) { throw e }
+                        catch (_: Exception) { /* Keep saved labels; explicit profile choice remains available. */ }
+                    }
+                }
+            }
+        }
         viewModelScope.launch { status.collect {
             val active = rotaryState.value.active
             rotary.receive(it.volume?.value, RotaryVolumePolicy.bounds(it), ControlPolicy.powered(it, false))
@@ -84,7 +138,14 @@ class ReceiverViewModel(
             }
         }
     }
-    fun connect(receiver: DiscoveredReceiver) { editAddress(receiver.address); connect() }
+    fun connect(receiver: DiscoveredReceiver) {
+        editAddress(receiver.address)
+        startupAttempted = true
+        act {
+            repository.connect(receiver.address, receiver.udn)
+            if (status.value.connectionState == ConnectionState.CONNECTED) home()
+        }
+    }
     fun power(on: Boolean) = act { repository.power(on) }
     fun dismissError() = repository.dismissError()
     fun toggleMute() = act { repository.toggleMute() }
@@ -205,7 +266,7 @@ class ReceiverViewModel(
         if (scanJob?.isActive == true || discovery == null) return
         scanJob = viewModelScope.launch {
             mutableDiscovery.value = DiscoveryState(DiscoveryPhase.SEARCHING)
-            try { mutableDiscovery.value = discovery.scan() }
+            try { mutableDiscovery.value = discoveryLock.withLock { discovery.scan() } }
             catch (e: CancellationException) { mutableDiscovery.value = DiscoveryState(); throw e }
             catch (_: Exception) { mutableDiscovery.value = DiscoveryState(DiscoveryPhase.ERROR) }
         }

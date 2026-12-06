@@ -1,6 +1,5 @@
 package com.styl15hh1.rn301controller.ui
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.Image
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
@@ -19,40 +18,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.styl15hh1.rn301controller.R
 import com.styl15hh1.rn301controller.data.model.*
 import com.styl15hh1.rn301controller.data.player.PlayerSources
-
-@Composable
-fun CompactNowPlaying(vm: ReceiverViewModel, enabled: Boolean) {
-    val player by vm.player.collectAsStateWithLifecycle()
-    val receiver by vm.status.collectAsStateWithLifecycle()
-    val presentation = PlayerPresentation.from(player.nowPlaying)
-    if (receiver.currentSource?.id in setOf("Spotify", "NET RADIO")) {
-        SourceNowPlayingCard(receiver.currentSource!!.id, player.nowPlaying, player.error?.localized(),
-            enabled && player.error == null, vm::playerAction, vm::openPlayer)
-        return
-    }
-    if (!presentation.expanded) {
-        OutlinedCard(Modifier.fillMaxWidth().clickable(onClickLabel = tr(R.string.open_player), onClick = vm::openPlayer)) {
-            ListItem(
-                headlineContent = { Text(Source(receiver.currentSource?.id.orEmpty()).localized()) },
-                supportingContent = { Text(player.error?.localized() ?: playbackLabel(player.nowPlaying)) },
-                trailingContent = { Icon(painterResource(R.drawable.ic_chevron_right), tr(R.string.open_player)) }
-            )
-        }
-        return
-    }
-    OutlinedCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.fillMaxWidth().clickable(onClickLabel = tr(R.string.open_player), onClick = vm::openPlayer).padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(Source(receiver.currentSource?.id.orEmpty()).localized(), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-            PlayerMetadata(player.nowPlaying)
-            Icon(painterResource(R.drawable.ic_chevron_right), tr(R.string.open_player), Modifier.size(20.dp))
-        }
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            player.error?.let { Text(it.localized(), color = MaterialTheme.colorScheme.error) }
-            PlayerControls(player.nowPlaying, enabled && player.error == null, vm::playerAction)
-        }
-    }
-}
 
 @Composable
 internal fun SourceNowPlayingCard(source: String, info: NowPlaying?, error: String?, enabled: Boolean,
@@ -93,10 +58,15 @@ fun PlayerScreen(vm: ReceiverViewModel, enabled: Boolean) {
         Text(tr(R.string.player_inactive))
         return
     }
-    Section(Source(receiver.currentSource?.id.orEmpty()).localized(), centered = true) {
-        PlayerMetadata(player.nowPlaying)
-        player.error?.let { ErrorMessage(it.localized()) }
-        PlayerControls(player.nowPlaying, enabled && player.error == null, vm::playerAction)
+    AdaptiveSections {
+        ActiveSourceCard(vm, enabled, showNavigation = false)
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        if (LocalSupportingLayout.current) {
+            val rotary by vm.rotaryState.collectAsStateWithLifecycle()
+            ExpandableVolume(receiver, true, {}, enabled && !rotary.active, vm::toggleMute) {
+                VolumeControls(receiver, enabled, vm)
+            }
+        }
         if (PlayerSources.controls(receiver.currentSource?.id).size > 1 && PlayerAction.STOP in PlayerSources.controls(receiver.currentSource?.id)) OutlinedButton(onClick = { vm.playerAction(PlayerAction.STOP) },
             enabled = enabled && player.nowPlaying != null && player.error == null && player.nowPlaying?.availability != "Not Ready") {
             Icon(painterResource(R.drawable.ic_stop), null)
@@ -109,6 +79,7 @@ fun PlayerScreen(vm: ReceiverViewModel, enabled: Boolean) {
             Text(tr(R.string.repeat_state, when (it) { RepeatMode.OFF -> tr(R.string.off); RepeatMode.ONE -> tr(R.string.one); RepeatMode.ALL -> tr(R.string.all); RepeatMode.UNKNOWN -> tr(R.string.unknown) }))
         }
     }
+}
 }
 
 @Composable
@@ -135,7 +106,7 @@ private fun PlayerMetadata(info: NowPlaying?) {
 }
 
 @Composable
-private fun playbackLabel(info: NowPlaying?) = if (info?.availability == "Not Ready") tr(R.string.playback_not_ready)
+internal fun playbackLabel(info: NowPlaying?) = if (info?.availability == "Not Ready") tr(R.string.playback_not_ready)
     else tr(when(info?.playback) {
         PlaybackState.PLAYING -> R.string.playing
         PlaybackState.PAUSED -> R.string.paused
@@ -144,18 +115,21 @@ private fun playbackLabel(info: NowPlaying?) = if (info?.availability == "Not Re
     })
 
 @Composable
-private fun PlayerControls(info: NowPlaying?, enabled: Boolean, action: (PlayerAction) -> Unit) {
+internal fun PlayerControls(info: NowPlaying?, enabled: Boolean, action: (PlayerAction) -> Unit, compact: Boolean = false) {
     val ready = enabled && info != null && info.availability != "Not Ready"
     val controls = PlayerSources.controls(info?.source)
-    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (PlayerAction.PREVIOUS in controls) FilledTonalIconButton(onClick = { action(PlayerAction.PREVIOUS) }, enabled = ready, modifier = Modifier.size(56.dp).align(Alignment.CenterVertically)) {
-            Icon(painterResource(R.drawable.ic_previous), tr(R.string.previous_track))
+    val wide = LocalSupportingLayout.current
+    val side = if(wide) 72.dp else 52.dp
+    val primary = if(wide) 96.dp else 68.dp
+    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(if(wide) 16.dp else 12.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (PlayerAction.PREVIOUS in controls) FilledTonalIconButton(onClick = { action(PlayerAction.PREVIOUS) }, enabled = ready, modifier = Modifier.size(side).align(Alignment.CenterVertically)) {
+            Icon(painterResource(R.drawable.ic_previous), tr(R.string.previous_track), Modifier.size(if(wide) 32.dp else 24.dp))
         }
         val playing = info?.playback == PlaybackState.PLAYING
         if (PlayerAction.PLAY in controls && PlayerAction.PAUSE in controls) {
         if (info?.source == "Spotify" && info.playback == PlaybackState.UNKNOWN) {
-            FilledIconButton(onClick = {}, enabled = false, modifier = Modifier.size(64.dp).align(Alignment.CenterVertically)) {
-                Icon(painterResource(R.drawable.ic_play_arrow), tr(R.string.playback_unknown), Modifier.size(32.dp))
+            FilledIconButton(onClick = {}, enabled = false, modifier = Modifier.size(primary).align(Alignment.CenterVertically)) {
+                Icon(painterResource(R.drawable.ic_play_arrow), tr(R.string.playback_unknown), Modifier.size(if(wide) 44.dp else 32.dp))
             }
         } else if (info?.playback == PlaybackState.UNKNOWN || info == null) {
             // Unknown is never silently presented as Pause/Play. Explicit actions are unambiguous.
@@ -167,9 +141,9 @@ private fun PlayerControls(info: NowPlaying?, enabled: Boolean, action: (PlayerA
             }
         } else {
             FilledIconButton(onClick = { action(if (playing) PlayerAction.PAUSE else PlayerAction.PLAY) },
-                enabled = ready, modifier = Modifier.size(64.dp).align(Alignment.CenterVertically)) {
+                enabled = ready, modifier = Modifier.size(primary).align(Alignment.CenterVertically)) {
                 Icon(painterResource(if (playing) R.drawable.ic_pause else R.drawable.ic_play_arrow),
-                    if (playing) tr(R.string.pause) else tr(R.string.play), modifier = Modifier.size(32.dp))
+                    if (playing) tr(R.string.pause) else tr(R.string.play), modifier = Modifier.size(if(wide) 44.dp else 32.dp))
             }
         }
         }
@@ -180,8 +154,8 @@ private fun PlayerControls(info: NowPlaying?, enabled: Boolean, action: (PlayerA
                 Text(tr(R.string.stop))
             }
         }
-        if (PlayerAction.NEXT in controls) FilledTonalIconButton(onClick = { action(PlayerAction.NEXT) }, enabled = ready, modifier = Modifier.size(56.dp).align(Alignment.CenterVertically)) {
-            Icon(painterResource(R.drawable.ic_next), tr(R.string.next_track))
+        if (PlayerAction.NEXT in controls) FilledTonalIconButton(onClick = { action(PlayerAction.NEXT) }, enabled = ready, modifier = Modifier.size(side).align(Alignment.CenterVertically)) {
+            Icon(painterResource(R.drawable.ic_next), tr(R.string.next_track), Modifier.size(if(wide) 32.dp else 24.dp))
         }
     }
 }

@@ -1,6 +1,5 @@
 <resources>
     <string name="connected">接続済み</string>
-    <string name="connected_at">接続済み · %1$s</string>
     <string name="connecting">接続中…</string>
     <string name="receiver_unavailable">レシーバーに接続できません</string>
     <string name="disconnected">レシーバー未接続</string>
@@ -58,7 +57,6 @@
     <string name="test_connection">接続テスト</string>
     <string name="back">戻る</string>
     <string name="ui_selected">選択中</string>
-    <string name="ui_not_selected">未選択</string>
     <string name="now_playing">再生中</string>
     <string name="open_player">再生画面を開く</string>
     <string name="stop">停止</string>
@@ -78,7 +76,6 @@
     <string name="playback_unknown">再生状態を取得できません</string>
     <string name="tuner_inactive">チューナーは選択されていません。</string>
     <string name="select_tuner">チューナーを選択</string>
-    <string name="band_unavailable">バンド情報なし</string>
     <string name="seeking">選局中…</string>
     <string name="frequency_unavailable">周波数情報なし</string>
     <string name="waiting_tuner">チューナー情報を待機中</string>
@@ -92,7 +89,6 @@
     <string name="next">次へ</string>
     <string name="presets">プリセット</string>
     <string name="no_presets">保存されたプリセットはありません。</string>
-    <string name="preset_fallback">プリセット一覧を取得できません。1～8の登録状況は未確認です。</string>
     <string name="waiting_presets">レシーバーのプリセット一覧を待機中</string>
     <string name="refresh_tuner">チューナーを更新</string>
     <string name="fm_range">%1$s～%2$s · %3$sステップ</string>
@@ -154,14 +150,12 @@
     <string name="tuning_range_unavailable">選局範囲を取得できません</string>
     <string name="tuning_frequency">周波数</string>
     <string name="tuning_invalid">受信機の周波数範囲と間隔に合った値を入力してください。</string>
-    <string name="reception">受信モード</string>
     <string name="reception_auto">自動</string>
     <string name="reception_mono">モノラル</string>
     <string name="band_fm">FM</string>
     <string name="band_am">AM</string>
     <string name="receiver_information">レシーバー情報</string>
     <string name="firmware_version">ファームウェア: %1$s</string>
-    <string name="rds_clock">RDS時刻: %1$s</string>
     <string name="expand_volume">音量を展開</string>
     <string name="collapse_volume">音量を折りたたむ</string>
     <string name="muted">ミュート中</string>
@@ -223,4 +217,34 @@
     <string name="report_network">ネットワーク入力</string>
     <string name="report_diagnostics">診断</string>
     <string name="widget_stereo">ステレオ</string>
+    <string name="display_layout">画面レイアウト</string>
+    <string name="layout_automatic">自動</string>
+    <string name="layout_phone">スマートフォン</string>
+    <string name="layout_tablet">タブレット</string>
+    <string name="keep_screen_on">アプリの表示中は画面をオンにする</string>
+    <string name="widget_appearance">ウィジェットの外観</string>
+    <string name="display_appearance">画面と外観</string>
+    <string name="network_connection">ネットワーク接続</string>
+    <string name="widget_settings">ウィジェット</string>
+    <string name="favorites_count">%1$d / %2$d 選択済み</string>
+
+    <string name="station_name_title">プリセット%1$dの名前</string>
+    <string name="station_name">放送局名</string>
+    <string name="station_name_limit">40文字以内。この端末にのみ保存します。</string>
+    <string name="station_name_invalid">制御文字を含まない40文字以内の名前を入力してください。</string>
+    <string name="station_rds_unavailable">このプリセットの確認済みRDS名はありません。</string>
+    <string name="station_rds_value">RDS: %1$s</string>
+    <string name="station_use_rds">RDS名を使用</string>
+    <string name="station_remove_name">カスタム名を削除</string>
+    <string name="station_changed">受信機または保存された周波数が変わりました。編集画面を開き直してください。</string>
+    <string name="station_receiver_title">ローカル名の受信機</string>
+    <string name="station_receiver_explanation">名前を関連付ける受信機を選ぶか、ローカルプロファイルを作成してください。識別できない場合は再接続後に選び直してください。IPアドレスは識別情報として使用しません。</string>
+    <string name="station_receiver_name">受信機のローカル名</string>
+    <string name="station_receiver_create">プロファイルを作成</string>
+    <string name="station_edit_name">放送局名を編集</string>
+    <string name="station_edit_hint">プリセットを長押しするとローカル名を編集できます。</string>
+    <string name="station_choose_receiver">ローカル名の受信機を選択</string>
+    <string name="station_receiver_selected">ローカル名: %1$s</string>
+    <string name="station_save">保存</string>
+    <string name="station_cancel">キャンセル</string>
 </resources>

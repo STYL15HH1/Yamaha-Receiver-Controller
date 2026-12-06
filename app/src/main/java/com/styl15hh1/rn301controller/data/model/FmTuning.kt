@@ -24,7 +24,7 @@ data class TuningRange(val min: Int, val max: Int, val step: Int, val band: Tune
         return (value + direction * step).takeIf { accepts(value) && accepts(it) }
     }
 }
-data class PresetPresentation(val number: Int, val station: String?, val frequency: String?, val selected: Boolean)
+data class PresetPresentation(val number: Int, val station: String?, val frequency: String?, val selected: Boolean, val customName: String? = null)
 fun TunerPreset.presentation(status: TunerStatus?): PresetPresentation {
     val selected = status?.preset == number
     val match = Regex("(?i)^(?:\\d+\\s*:\\s*)?(FM|AM)\\s+(\\d+(?:[.,]\\d+)?)\\s*(MHz|kHz)$")

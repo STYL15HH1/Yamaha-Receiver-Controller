@@ -2,13 +2,17 @@
 
 A native **Android controller for compatible Yamaha network receivers**, built around the **Yamaha legacy XML API**. **Yamaha R-N301** is the primary physically verified receiver. Control volume, sources, DLNA media and Internet Radio directly through the receiver, without an application cloud backend, Yamaha account or Spotify account integration in the app.
 
-**Release version: v1.2.0 (code 17) · Android 8.0+ · Eight languages · MIT**
+**Release Candidate: v1.3.0 (code 18) · Android 8.0+ · Eight languages · MIT**
 
-[Download from GitHub Releases](https://github.com/STYL15HH1/Yamaha-Receiver-Controller/releases) · [Release notes](docs/RELEASE_NOTES_v1.2.0.md) · [Protocol documentation](docs/YAMAHA_PROTOCOL.md)
+[Download from GitHub Releases](https://github.com/STYL15HH1/Yamaha-Receiver-Controller/releases) · [v1.3.0 release notes](docs/v1.3.0/RELEASE_NOTES.md) · [Protocol documentation](docs/YAMAHA_PROTOCOL.md)
 
 **Independent open-source project. Not affiliated with or endorsed by Yamaha Corporation.**
 
+The v1.3.0 candidate is unpublished and awaits final physical acceptance. The Releases link lists published versions; it does not imply that this candidate is available there.
+
 ## Screenshots
+
+The gallery below is **historical v1.2.0 imagery**, not the redesigned v1.3.0 interface. Existing files are preserved. The [v1.3.0 screenshot plan](docs/v1.3.0/M5.2_RELEASE_PREPARATION.md#screenshot-inventory) identifies native offline reference previews and the physical captures planned for final acceptance.
 
 <table>
 <tr>
@@ -28,11 +32,29 @@ A native **Android controller for compatible Yamaha network receivers**, built a
 </tr>
 </table>
 
-Final v1.2.0 Widget and Tuner captures are shown alongside earlier screenshots of unchanged features. Images retain their supplied content and proportions. Radio metadata and catalogue contents come from the receiver and may vary.
+Final v1.2.0 Widget and Tuner captures are shown alongside earlier screenshots from that release period. Images retain their supplied content and proportions. Radio metadata and catalogue contents come from the receiver and may vary.
 
-## New in v1.2.0
+## New in v1.3.0
 
-The signed v1.2.0 APK has been physically accepted on Yamaha R-N301. GitHub publication is pending a separate manual step; the repository and local upload assets are prepared for release.
+### Adaptive Dark Hi-Fi interface
+
+- Shared phone and tablet layouts adapt to window size, orientation and font scale. Choose **Automatic**, **Phone** or **Tablet** in Display settings; narrow windows retain a readable fallback even with Tablet selected.
+- A compact dashboard brings the active source, Favorites and collapsible Sources together. Tablet layouts place the current-source panel beside volume controls and use an icon navigation rail.
+- The application uses a consistent **Dark Hi-Fi** theme. Redesigned Settings group receiver, display, connection, widget and language preferences.
+- Larger adaptive rotary controls keep the native Yamaha volume value centered, with confirmed-state Mute in the card header. Expanded rotary cards no longer have a bottom minus/plus row; accessibility increment/decrement actions remain. The compact Tuner volume bar retains minus, mute and plus.
+- Adaptive playback controls and clearer media typography emphasize available track, artist and station information. Passive inputs such as Optical have a meaningful source card without unsupported playback buttons.
+- Improved Manual Tuning groups step/seek controls into balanced pairs and adapts the frequency field to the available width.
+- Optional **Keep screen on while app is visible** applies only while the application is visible.
+
+### Local tuner preset names
+
+Hold a stored preset (or use its accessibility edit action) to add, change or remove a local name. Short taps still select the receiver's preset. **Use RDS name** can fill the editor when the currently tuned station has a confirmed, matching RDS Program Service; saving is explicit. No background station scanning or automatic overwrite occurs.
+
+Names are stored **locally on this Android device**, associated with a receiver profile and the exact preset number, band and frequency. They do not rename, create, overwrite or delete presets in receiver memory. Presets must still be managed using the receiver/remote control. Changed frequencies stop displaying an old mismatched name without deleting the retained label.
+
+Local profiles restore when the receiver's identity can be verified. **Existing unbound profiles from earlier test builds require one explicit selection in the preset editor** to associate them with the verified receiver. If identity cannot be verified, names remain stored but explicit profile selection may be needed after reconnecting. The app does not guess identity from an IP address alone; LAN discovery identity is not cryptographic authentication. There is no cloud synchronization between phone and tablet.
+
+## Continuing features from v1.2.0
 
 ### Home Screen Widget
 
@@ -44,10 +66,7 @@ The signed v1.2.0 APK has been physically accepted on Yamaha R-N301. GitHub publ
 
 ### Tuner
 
-- Compact player with station and frequency on one row, a compact status line and one-line Radio Text with ellipsis.
-- FM / AM / Auto / Mono controls share one row when width permits; Previous / Next remain available. The shorter player leaves more presets visible without scrolling.
-- Preset tiles show a dominant number and smaller, single-line stored frequency, such as `99.10 MHz` or `1134 kHz`.
-- The receiver remains the source of truth. Existing tuner refresh reloads stored frequencies; there is no local preset-frequency database or RDS scanning. The preset count stays dynamic and uses the receiver's returned list.
+FM/AM, manual frequency entry, step tuning, seek, Auto/Mono and available RDS metadata remain supported. The responsive preset grid shows only presets returned by the receiver, with support for up to 40 stored positions; it does not assume all positions are populated. Refresh reloads receiver frequencies, while local names remain a separate display overlay.
 
 ### Compatibility Report
 
@@ -62,9 +81,9 @@ Only **Yamaha R-N301** is physically verified. Reports can diagnose another loca
 | Area | Controls and capabilities |
 | --- | --- |
 | Receiver | Automatic SSDP discovery, saved receiver reconnect, manual IPv4/hostname fallback, receiver status, Power / Standby and firmware information |
-| Volume | Native Yamaha values, live rotary control, precision − / + and Mute / Unmute |
+| Volume | Native Yamaha values, adaptive live rotary with header Mute, accessibility adjustment, and compact Tuner − / Mute / + controls |
 | Favorites | Up to four configurable quick sources, with saved order |
-| Tuner | FM / AM, saved-preset recall, manual tuning, seek, FM Auto / Mono and available RDS metadata |
+| Tuner | FM / AM, saved-preset recall, manual tuning, seek, FM Auto / Mono, available RDS metadata and local preset names |
 | Spotify | Receiver-provided track/artist/album metadata and Previous / Play-Pause / Next |
 | SERVER / DLNA | Browse receiver-visible media in continuous lists with automatic pagination, local search, folder navigation and playback controls |
 | Net Radio | Multi-level receiver catalogue browsing, search within the loaded menu, station selection, Now Playing and Stop |
@@ -73,13 +92,13 @@ Sources include **Tuner, CD, Optical, Line 1–3, Spotify, SERVER, Net Radio and
 
 Volume remains in native receiver units; the app does not invent a dB conversion. Spotify is controlled through the R-N301, without a Spotify SDK, Web API or OAuth flow.
 
-SERVER and Net Radio share a compact browser toolbar and continuous lists. Search filters only the loaded directory on the phone. **App Home** in the receiver header returns to the main Receiver screen without changing input or playback. The separate **Server root / Radio root** folder button returns to the current catalogue root. Receiver / Now Playing navigation remains available below each browser.
+SERVER and Net Radio share a compact browser toolbar and continuous lists. Search filters only the loaded directory on the Android device. **App Home** in the receiver header or tablet rail returns to the main Receiver screen without changing input or playback. The separate **Server root / Radio root** folder button returns to the current catalogue root. Receiver / Now Playing navigation follows the adaptive layout; expanded screens use the navigation rail.
 
 ## Languages and appearance
 
 Choose **System default** or English, Español, Deutsch, Français, Italiano, Polski, 한국어 or 日本語.
 
-Appearance supports **System / Light / Dark**, with saved preferences.
+The application is **Dark Hi-Fi only**. Home Screen Widget appearance remains independently configurable as **System / Light / Dark**. Display layout and Keep Screen On preferences are saved locally.
 
 ## Compatibility
 
@@ -115,14 +134,14 @@ Manual connection is available when the network blocks multicast discovery.
 
 ## Installation
 
-1. Once v1.2.0 is published, open [GitHub Releases](https://github.com/STYL15HH1/Yamaha-Receiver-Controller/releases).
-2. Download the signed **Yamaha-Receiver-Controller-v1.2.0.apk** release asset.
-3. Open the APK on your phone and, when prompted, allow installation from the trusted browser or file manager.
+1. Once v1.3.0 is physically accepted and published, open [GitHub Releases](https://github.com/STYL15HH1/Yamaha-Receiver-Controller/releases).
+2. Download the signed **Yamaha-Receiver-Controller-v1.3.0.apk** release asset. Until publication, only explicitly supplied test candidates should be used for testing.
+3. Open the APK on your phone or tablet and, when prompted, allow installation from the trusted browser or file manager.
 4. Discover your receiver or enter its address in Settings.
 
 Android may display security or Play Protect warnings for applications installed outside Google Play. Verify the download source and review any warning before proceeding; do not disable Play Protect globally.
 
-Updates require the same package and signing identity. A differently signed development installation cannot be updated in place with the production APK; uninstalling it removes local settings.
+The v1.3.0 candidate keeps the existing package and production signing identity and increases versionCode from 17 to 18, allowing an in-place update from signed v1.2.0. Install over the existing application to retain local settings; do not uninstall first. Final device-level upgrade/persistence acceptance is pending. Updates require the same package and signing identity. A differently signed development installation cannot be updated in place with the production APK; uninstalling it removes local settings.
 
 ## Net Radio and YTuner
 
@@ -175,7 +194,7 @@ Signed release builds use owner-controlled Gradle properties configured outside 
 ./gradlew assembleRelease lint lintRelease
 ~~~
 
-Release builds fail if signing properties are missing; debug builds remain independent. Never commit keystores or signing credentials. See [release preparation](docs/RELEASE_PREPARATION.md) for validation and signing evidence.
+Release builds fail if signing properties are missing; debug builds remain independent. Never commit keystores or signing credentials. See [v1.3.0 release preparation](docs/v1.3.0/M5.2_RELEASE_PREPARATION.md) for candidate validation and signing evidence; [earlier release preparation](docs/RELEASE_PREPARATION.md) remains historical.
 
 ## Known limitations
 
@@ -187,6 +206,10 @@ Release builds fail if signing properties are missing; debug builds remain indep
 - No direct stream URLs or artwork fetching. Widget actions use finite background jobs; there is no continuous background polling.
 
 ## Documentation
+
+- [v1.3.0 release notes](docs/v1.3.0/RELEASE_NOTES.md)
+- [Release Candidate validation](docs/v1.3.0/M5.2_TEST_REPORT.md)
+- [Physical acceptance checklist](docs/v1.3.0/PHYSICAL_ACCEPTANCE_CHECKLIST.md)
 
 - [Yamaha protocol and verified commands](docs/YAMAHA_PROTOCOL.md)
 - [Capability audit and unresolved features](docs/RN301_CAPABILITY_AUDIT.md)

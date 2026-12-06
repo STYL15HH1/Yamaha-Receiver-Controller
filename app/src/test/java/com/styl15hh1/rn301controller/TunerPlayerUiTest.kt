@@ -48,19 +48,19 @@ class TunerPlayerUiTest {
         } }
         val height = compose.onNodeWithTag("player").fetchSemanticsNode().boundsInRoot.height / density
         println("Tuner player height: $height dp")
-        assertTrue("Player should be substantially shorter than the 407 dp baseline", height < 260f)
+        assertTrue("Hero and controls remain bounded on phone", height < 650f)
         val station = compose.onNodeWithText("TOK FM").fetchSemanticsNode().boundsInRoot
         val frequency = compose.onNodeWithText("97.4 MHz").fetchSemanticsNode().boundsInRoot
-        assertEquals(station.center.y, frequency.center.y, 1f)
-        assertTrue(station.right <= frequency.left)
+        assertEquals(station.left, frequency.left, 1f)
+        assertTrue(station.bottom <= frequency.top)
         compose.onNodeWithText("FM · Preset 6 · Tuned · Mono").assertExists()
         compose.onNodeWithText("INFO").assertDoesNotExist()
         compose.onNodeWithText("12:34", substring = true).assertDoesNotExist()
         val layouts = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
         compose.onNodeWithText(radioText).performSemanticsAction(
             androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult) { it(layouts) }
-        assertEquals(1, layouts.single().lineCount)
-        assertTrue(layouts.single().isLineEllipsized(0))
+        assertTrue(layouts.single().lineCount > 2)
+        assertFalse(layouts.single().hasVisualOverflow)
         val chips = listOf("FM", "AM", "Auto", "Mono")
         val chipBounds = chips.map { compose.onNodeWithText(it).fetchSemanticsNode().boundsInRoot }
         chipBounds.zipWithNext().forEach { (a, b) -> assertEquals(a.center.y, b.center.y, 1f) }

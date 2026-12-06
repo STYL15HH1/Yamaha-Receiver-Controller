@@ -11,6 +11,9 @@ import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
+/** Local-only connection provenance, never part of report or receiver metadata. */
+data class LocalReceiverSession(val token: String = java.util.UUID.randomUUID().toString(), val udn: String? = null)
+
 class YamahaRepository(
     private val transport: YamahaTransport,
     private val store: AddressStore,
@@ -18,6 +21,12 @@ class YamahaRepository(
     private val io: CoroutineDispatcher = Dispatchers.IO,
     private val log: (String) -> Unit = {}
 ) {
+    private val mutableReceiverSession = MutableStateFlow(LocalReceiverSession())
+    val localReceiverSession = mutableReceiverSession.asStateFlow()
+    private val rdsConfirmation = RdsConfirmation()
+    private val mutableConfirmedRds = MutableStateFlow<ConfirmedRds?>(null)
+    val confirmedRds = mutableConfirmedRds.asStateFlow()
+    private fun invalidateRds() { rdsConfirmation.invalidate(); mutableConfirmedRds.value = null }
     private val lock = Mutex()
     private val mutableStatus = MutableStateFlow(ReceiverStatus())
     val status: StateFlow<ReceiverStatus> = mutableStatus.asStateFlow()
@@ -44,13 +53,26 @@ class YamahaRepository(
     fun dismissError() { mutableStatus.value = status.value.copy(error = null) }
     fun showTuner(visible: Boolean) { tunerVisible = visible }
 
+    /** Accept only an existing discovery verifier result for this still-current connection. */
+    fun acceptDiscoveredIdentity(token: String, address: String, udn: String): Boolean {
+        if (!verified || token != localReceiverSession.value.token || address != ip ||
+            status.value.connectionState != ConnectionState.CONNECTED || status.value.stale ||
+            !udn.startsWith("uuid:", ignoreCase = true) || udn.length !in 10..256) return false
+        val current = localReceiverSession.value.udn
+        if (current != null && !current.equals(udn, ignoreCase = true)) return false
+        mutableReceiverSession.value = localReceiverSession.value.copy(udn = udn)
+        return true
+    }
+
     suspend fun savedAddress() = store.read()
 
     suspend fun compatibilityReport(address: String): CompatibilityReport = lock.withLock {
         withContext(io) { CompatibilityReader(transport, parser).read(address) }
     }
 
-    suspend fun connect(address: String) = operation(ErrorContext.CONNECTION) {
+    suspend fun connect(address: String, discoveredUdn: String? = null) = operation(ErrorContext.CONNECTION) {
+        mutableReceiverSession.value = LocalReceiverSession()
+        rdsConfirmation.reset(); mutableConfirmedRds.value = null
         browsers.values.forEach { it.resetPath() }
         mutableBrowser.value = BrowserState()
         ip = null
@@ -61,7 +83,12 @@ class YamahaRepository(
         val parsed = ReceiverAddress.parse(address)
         mutableTuner.value = TunerState()
         val target = transport.resolve(parsed)
-        val description = optional { parser.description(transport.description(target)) }
+        val descriptionXml = optional { transport.description(target) }
+        val description = descriptionXml?.let { optional { parser.description(it) } }
+        // Reuse the already-fetched response and existing parser; no identity network probe.
+        val describedUdn = descriptionXml?.takeIf { it.contains("<root") }?.let {
+            optional { parser.upnpIdentity(it) }?.takeIf { it.supported }?.udn
+        }
         val config = optional { parser.config(transport.command(target, YamahaCommand.Config)) }
         val model = config?.model ?: description?.model
         if (!model.equals("R-N301", ignoreCase = true))
@@ -77,6 +104,7 @@ class YamahaRepository(
         store.write(parsed.host)
         ip = target
         verified = true
+        mutableReceiverSession.value = mutableReceiverSession.value.copy(udn = describedUdn ?: discoveredUdn)
         mutableStatus.value = basic.copy(
             connectionState = ConnectionState.CONNECTED, address = parsed.host, modelName = model,
             firmwareVersion = config?.firmware,
@@ -333,6 +361,7 @@ class YamahaRepository(
         if (status.value.currentSource?.id != "TUNER") unsupported("Tuner is not active")
         refreshTunerLocked()
         if (tuner.value.status?.availability != "Ready") unsupported("Tuner is not ready")
+        invalidateRds()
         parser.response(transport.command(ip!!, command()), "PUT")
         refreshLocked()
         if (!tunerVisible) refreshTunerLocked()
@@ -377,7 +406,9 @@ class YamahaRepository(
         try {
             val info = parser.tuner(transport.command(ip ?: return, YamahaCommand.TunerInfo))
             mutableTuner.value = tuner.value.copy(status = info, error = null)
+            mutableConfirmedRds.value = rdsConfirmation.observe(info)
         } catch (e: YamahaException) {
+            invalidateRds()
             log("Tuner status: ${e.error.kind}")
             mutableTuner.value = tuner.value.copy(status = null, error = e.error)
             return
@@ -406,6 +437,7 @@ class YamahaRepository(
         if (refreshFirst) refreshLocked()
         val cmd = command()
         if (cmd !is YamahaCommand.Power && status.value.powerState != PowerState.ON) unsupported("Receiver is in standby")
+        if (cmd is YamahaCommand.SetPreset || cmd is YamahaCommand.Input || cmd is YamahaCommand.Power) invalidateRds()
         parser.response(transport.command(ip!!, cmd), "PUT")
         if (cmd is YamahaCommand.Mute) log("Mute acknowledgement valid; reading Basic_Status")
         // Do not update optimistically from an acknowledgement; ask the receiver.
@@ -428,6 +460,7 @@ class YamahaRepository(
             if (browser.value.phase != BrowserPhase.LOADING) mutableBrowser.value = BrowserState(source = browser.value.source)
         }
         if (basic.powerState != PowerState.ON || basic.currentSource?.id != "TUNER") {
+            invalidateRds()
             mutableTuner.value = TunerState()
         } else if (tunerVisible) refreshTunerLocked()
         if (player.value.nowPlaying?.source != basic.currentSource?.id) mutablePlayer.value = PlayerState()

@@ -17,15 +17,15 @@ import com.styl15hh1.rn301controller.data.model.*
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ReceiverHeader(state: ReceiverStatus, busy: Boolean, connect: () -> Unit,
-    power: (Boolean) -> Unit, settings: () -> Unit, home: (() -> Unit)? = null) {
-    TopAppBar(title = {
+    power: (Boolean) -> Unit, settings: () -> Unit, home: (() -> Unit)? = null, showSettings: Boolean = true) {
+    TopAppBar(expandedHeight = 56.dp, modifier = Modifier.padding(start = if (LocalSupportingLayout.current) 104.dp else 0.dp), title = {
         Column {
-            Text(state.modelName ?: "R-N301", style = MaterialTheme.typography.headlineSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(state.modelName ?: tr(R.string.receiver), style = MaterialTheme.typography.headlineSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Box(Modifier.size(6.dp).background(if (state.connectionState == ConnectionState.CONNECTED)
+            Box(Modifier.size(6.dp).background(if (state.connectionState == ConnectionState.CONNECTED && !state.stale)
                 MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, CircleShape))
-            Text(when(state.connectionState) {
-                ConnectionState.CONNECTED -> tr(R.string.connected_at, state.address)
+            Text(if (state.stale && state.connectionState == ConnectionState.CONNECTED) tr(R.string.receiver_unavailable) else when(state.connectionState) {
+                ConnectionState.CONNECTED -> tr(R.string.connected)
                 ConnectionState.CONNECTING -> tr(R.string.connecting)
                 ConnectionState.UNAVAILABLE -> tr(R.string.receiver_unavailable)
                 ConnectionState.DISCONNECTED -> tr(R.string.disconnected)
@@ -40,7 +40,8 @@ internal fun ReceiverHeader(state: ReceiverStatus, busy: Boolean, connect: () ->
         home?.let { navigate ->
             IconButton(onClick = navigate) { Icon(painterResource(R.drawable.ic_home), tr(R.string.app_home)) }
         }
+        IconButton(onClick = connect, enabled = !busy) { Icon(painterResource(R.drawable.ic_refresh), tr(R.string.refresh)) }
         PowerAction(state, busy, power)
-        IconButton(onClick = settings) { Icon(painterResource(R.drawable.ic_settings), tr(R.string.settings)) }
+        if (showSettings) IconButton(onClick = settings) { Icon(painterResource(R.drawable.ic_settings), tr(R.string.settings)) }
     })
 }

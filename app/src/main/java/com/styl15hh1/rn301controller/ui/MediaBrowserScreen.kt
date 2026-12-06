@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.ui.platform.testTag
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -28,11 +29,15 @@ internal fun MediaBrowserContent(state: BrowserState, enabled: Boolean,
     val radio = state.source == "NET RADIO"
     val list = state.list
     val canNavigate = enabled && state.phase != BrowserPhase.LOADING
-    var searching by remember(list?.source, list?.layer, list?.title, state.navigationPath) { mutableStateOf(false) }
-    var query by remember(list?.source, list?.layer, list?.title, state.navigationPath) { mutableStateOf("") }
+    var searching by rememberSaveable(list?.source, list?.layer, list?.title, state.navigationPath) { mutableStateOf(false) }
+    var query by rememberSaveable(list?.source, list?.layer, list?.title, state.navigationPath) { mutableStateOf("") }
     val visibleItems = remember(list?.items, query) { RadioMenuPresentation.filter(list?.items.orEmpty(), query) }
     val scroll = rememberLazyListState()
-    LaunchedEffect(list?.source, list?.layer, list?.title, query) { scroll.scrollToItem(0) }
+    val identity = "${list?.source}:${list?.layer}:${list?.title}:${state.navigationPath}:$query"
+    var previousIdentity by rememberSaveable { mutableStateOf(identity) }
+    LaunchedEffect(identity) {
+        if (identity != previousIdentity) { scroll.scrollToItem(0); previousIdentity = identity }
+    }
     val searchable = list?.aggregated == true && list.items.size > 1
     val searchHint = tr(if (radio && CountryFlags.isCountryMenu(list)) R.string.search_countries
         else if (radio && list?.items?.all { it.playable } == true) R.string.search_stations else R.string.search)
@@ -52,7 +57,9 @@ internal fun MediaBrowserContent(state: BrowserState, enabled: Boolean,
         list?.title?.takeUnless { it.replace("_", " ").equals(state.source, true) }?.let {
             Text(it, style = MaterialTheme.typography.titleLarge)
         }
-        if (searching) OutlinedTextField(value = query, onValueChange = { query = it },
+        if (!state.navigationPath.isNullOrEmpty()) Text(state.navigationPath.joinToString(" / "),
+            style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        if (searching || (LocalSupportingLayout.current && searchable)) OutlinedTextField(value = query, onValueChange = { query = it },
             modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.small,
             singleLine = true, label = { Text(searchHint) },
             enabled = canNavigate, trailingIcon = {
@@ -91,7 +98,7 @@ internal fun MediaBrowserContent(state: BrowserState, enabled: Boolean,
                 CompactMediaRow(list, item, actionable, select)
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (!LocalSupportingLayout.current) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TextButton(onClick = receiver) { Text(tr(R.string.receiver)) }
             TextButton(onClick = player, enabled = enabled) { Text(tr(R.string.now_playing)) }
         }

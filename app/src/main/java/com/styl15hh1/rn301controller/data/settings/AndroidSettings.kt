@@ -11,7 +11,13 @@ import androidx.core.content.edit
 class PreferencesSettingsStore(context: Context) : SettingsStore {
     private val preferences = context.getSharedPreferences("application_settings", Context.MODE_PRIVATE)
     override fun read(key: String): String? = preferences.getString(key, null)
-    override fun write(key: String, value: String) { preferences.edit { putString(key, value) } }
+    @android.annotation.SuppressLint("UseKtx") // KTX edit hides the commit success result.
+    override fun write(key: String, value: String) {
+        // Local station edits must be durable before the editor reports success.
+        if (key in setOf("preset_profiles_v1", "preset_names_v1"))
+            check(preferences.edit().putString(key, value).commit()) { "Unable to save local station metadata" }
+        else preferences.edit { putString(key, value) }
+    }
 }
 object AndroidLocales {
     fun context(base: Context): Context {

@@ -33,8 +33,8 @@ android {
         applicationId = "com.styl15hh1.rn301controller"
         minSdk = 26
         targetSdk = 36
-        versionCode = 17
-        versionName = "1.2.0"
+        versionCode = 18
+        versionName = "1.3.0"
     }
     signingConfigs {
         create("release") {

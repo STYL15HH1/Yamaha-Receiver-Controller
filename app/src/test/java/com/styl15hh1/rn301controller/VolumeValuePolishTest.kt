@@ -39,8 +39,8 @@ class VolumeValuePolishTest {
             compose.onNodeWithText(value).performSemanticsAction(SemanticsActions.GetTextLayoutResult){it(result)}
             return result.single()
         }
-        assertTrue(layout().layoutInput.style.fontSize.value > 57f)
-        assertEquals(FontWeight.SemiBold,layout().layoutInput.style.fontWeight)
+        assertTrue(layout().layoutInput.style.fontSize.value >= 48f)
+        assertEquals(FontWeight.Normal,layout().layoutInput.style.fontWeight)
         for(fontScale in listOf(1f,2f)) {
             compose.runOnIdle { value="100";scale=fontScale }
             val result=layout()

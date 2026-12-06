@@ -1,6 +1,5 @@
 <resources>
     <string name="connected">Connesso</string>
-    <string name="connected_at">Connesso · %1$s</string>
     <string name="connecting">Connessione…</string>
     <string name="receiver_unavailable">Ricevitore non disponibile</string>
     <string name="disconnected">Ricevitore disconnesso</string>
@@ -58,7 +57,6 @@
     <string name="test_connection">Verifica connessione</string>
     <string name="back">Indietro</string>
     <string name="ui_selected">Selezionato</string>
-    <string name="ui_not_selected">Non selezionato</string>
     <string name="now_playing">In riproduzione</string>
     <string name="open_player">Apri In riproduzione</string>
     <string name="stop">Interrompi</string>
@@ -78,7 +76,6 @@
     <string name="playback_unknown">Stato di riproduzione non disponibile</string>
     <string name="tuner_inactive">Il sintonizzatore non è attivo.</string>
     <string name="select_tuner">Seleziona sintonizzatore</string>
-    <string name="band_unavailable">Banda non disponibile</string>
     <string name="seeking">Ricerca stazione…</string>
     <string name="frequency_unavailable">Frequenza non disponibile</string>
     <string name="waiting_tuner">In attesa delle informazioni del sintonizzatore</string>
@@ -92,7 +89,6 @@
     <string name="next">Successivo</string>
     <string name="presets">Preselezioni</string>
     <string name="no_presets">Nessuna preselezione salvata.</string>
-    <string name="preset_fallback">Elenco non disponibile. Le scorciatoie 1–8 non sono confermate.</string>
     <string name="waiting_presets">In attesa dell’elenco preselezioni del ricevitore</string>
     <string name="refresh_tuner">Aggiorna sintonizzatore</string>
     <string name="fm_range">%1$s – %2$s · passi di %3$s</string>
@@ -154,14 +150,12 @@
     <string name="tuning_range_unavailable">Intervallo di sintonia non disponibile</string>
     <string name="tuning_frequency">Frequenza</string>
     <string name="tuning_invalid">Inserisci una frequenza compatibile con intervallo e passo del ricevitore.</string>
-    <string name="reception">Ricezione</string>
     <string name="reception_auto">Auto</string>
     <string name="reception_mono">Mono</string>
     <string name="band_fm">FM</string>
     <string name="band_am">AM</string>
     <string name="receiver_information">Informazioni sul ricevitore</string>
     <string name="firmware_version">Firmware: %1$s</string>
-    <string name="rds_clock">Ora RDS: %1$s</string>
     <string name="expand_volume">Espandi volume</string>
     <string name="collapse_volume">Comprimi volume</string>
     <string name="muted">Audio disattivato</string>
@@ -223,4 +217,34 @@
     <string name="report_network">Sorgenti di rete</string>
     <string name="report_diagnostics">Diagnostica</string>
     <string name="widget_stereo">Stereo</string>
+    <string name="display_layout">Layout dello schermo</string>
+    <string name="layout_automatic">Automatico</string>
+    <string name="layout_phone">Telefono</string>
+    <string name="layout_tablet">Tablet</string>
+    <string name="keep_screen_on">Mantieni lo schermo acceso quando l’app è visibile</string>
+    <string name="widget_appearance">Aspetto del widget</string>
+    <string name="display_appearance">Schermo e aspetto</string>
+    <string name="network_connection">Connessione di rete</string>
+    <string name="widget_settings">Widget</string>
+    <string name="favorites_count">%1$d / %2$d selezionati</string>
+
+    <string name="station_name_title">Nome della preselezione %1$d</string>
+    <string name="station_name">Nome stazione</string>
+    <string name="station_name_limit">Fino a 40 caratteri. Salvato solo su questo dispositivo.</string>
+    <string name="station_name_invalid">Usa fino a 40 caratteri senza caratteri di controllo.</string>
+    <string name="station_rds_unavailable">Nessun nome RDS confermato per questa preselezione.</string>
+    <string name="station_rds_value">RDS: %1$s</string>
+    <string name="station_use_rds">Usa nome RDS</string>
+    <string name="station_remove_name">Rimuovi nome personalizzato</string>
+    <string name="station_changed">Il ricevitore o la frequenza salvata è cambiato. Riapri questo editor.</string>
+    <string name="station_receiver_title">Ricevitore per i nomi locali</string>
+    <string name="station_receiver_explanation">Scegli il ricevitore a cui appartengono questi nomi o crea un profilo locale. Se la sua identità non è confermata, selezionalo dopo la riconnessione. Il suo indirizzo IP non viene usato come identità.</string>
+    <string name="station_receiver_name">Nome locale del ricevitore</string>
+    <string name="station_receiver_create">Crea profilo</string>
+    <string name="station_edit_name">Modifica nome stazione</string>
+    <string name="station_edit_hint">Tieni premuta una preselezione per modificarne il nome locale.</string>
+    <string name="station_choose_receiver">Scegli ricevitore per i nomi locali</string>
+    <string name="station_receiver_selected">Nomi locali: %1$s</string>
+    <string name="station_save">Salva</string>
+    <string name="station_cancel">Annulla</string>
 </resources>

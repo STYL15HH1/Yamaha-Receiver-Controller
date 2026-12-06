@@ -36,7 +36,7 @@ class V076UiTest {
                 {calls++},{calls++},{calls++},{selected=it;calls++},{calls++},{calls++},Modifier.fillMaxSize())
         }}}
     }
-    @Test fun volumeHeaderUsesOneRowAndPersistsWhileReceiverValuesUpdate() {
+    @Test fun volumeHeaderStaysCenteredAndPersistsWhileReceiverValuesUpdate() {
         val store=MemorySettingsStore();val settings=AppSettings(store)
         var state by mutableStateOf(ReceiverStatus(volume=Volume(39,0,""),muted=false))
         compose.setContent{val prefs by settings.state.collectAsState();ReceiverTheme(true){
@@ -45,16 +45,18 @@ class V076UiTest {
         fun row(summary:String) {
             val title=compose.onNodeWithText("Volume",useUnmergedTree=true).fetchSemanticsNode().boundsInRoot
             val status=compose.onNodeWithText(summary,useUnmergedTree=true).fetchSemanticsNode().boundsInRoot
-            assertEquals(title.center.y,status.center.y,1f);assertTrue(status.left>title.right)
+            assertEquals(title.center.x,status.center.x,1f);assertTrue(status.top>=title.bottom)
+            compose.onNodeWithContentDescription("Expand volume").assertHeightIsEqualTo(48.dp)
         }
         row("39 · Unmuted")
         compose.onNodeWithContentDescription("Expand volume").performClick()
         assertTrue(AppSettings(store).state.value.volumeExpanded)
-        row("39 · Unmuted")
+        compose.onNodeWithContentDescription("Collapse volume").assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription,"39 · Unmuted"))
         compose.runOnIdle{state=state.copy(volume=Volume(42,0,""),muted=true)}
-        row("42 · Muted")
+        compose.onNodeWithContentDescription("Collapse volume").assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription,"42 · Muted"))
         compose.onNodeWithContentDescription("Collapse volume").performClick()
         assertFalse(AppSettings(store).state.value.volumeExpanded)
+        row("42 · Muted")
     }
     @Test fun compactGridHasFourEqualColumnsAndSafeUnknownAndDisabledTiles() {
         val sources=Source.known.take(8)+Source("Unknown input",selectable=false)

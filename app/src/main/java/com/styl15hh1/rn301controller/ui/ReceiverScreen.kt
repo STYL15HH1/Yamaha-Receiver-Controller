@@ -6,6 +6,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -31,11 +34,18 @@ fun ReceiverScreen(vm: ReceiverViewModel, settings: AppSettings, selectLanguage:
     val rotary by vm.rotaryState.collectAsStateWithLifecycle()
     val powered = ControlPolicy.powered(state, busy)
     BackHandler(page != ReceiverPage.HOME) { if (!busy) vm.back() }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+    val supporting = AdaptiveLayoutPolicy.supporting(maxWidth.value, maxHeight.value, LocalDensity.current.fontScale, preferences.displayLayout)
+    // Cancel a captured gesture when its coordinate space changes, never finish it at a new position.
+    DisposableEffect(maxWidth, maxHeight) { onDispose { vm.cancelRotation() } }
+    CompositionLocalProvider(LocalSupportingLayout provides supporting) {
     Scaffold(topBar = {
         ReceiverHeader(state, busy || rotary.active, vm::reconnect, vm::power, vm::settings,
-            home = if (page != ReceiverPage.HOME) vm::home else null)
+            home = if (!supporting && page != ReceiverPage.HOME) vm::home else null, showSettings = !supporting)
     }) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).imePadding(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Row(Modifier.fillMaxSize().padding(padding).imePadding()) {
+        if (supporting) ReceiverNavigationRail(page, !busy && !rotary.active, vm)
+        Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
             if (page != ReceiverPage.HOME && page != ReceiverPage.BROWSER) Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = vm::back, enabled = !busy) {
@@ -60,11 +70,16 @@ fun ReceiverScreen(vm: ReceiverViewModel, settings: AppSettings, selectLanguage:
                 }
             }
             if (page == ReceiverPage.BROWSER) {
-                MediaBrowserScreen(vm, powered && state.currentSource?.id == browser.source, Modifier.weight(1f))
+                Row(Modifier.weight(1f).widthIn(max = 1280.dp).fillMaxWidth()) {
+                    MediaBrowserScreen(vm, powered && state.currentSource?.id == browser.source, Modifier.weight(if (supporting) 1.6f else 1f))
+                    if (supporting) Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp)) {
+                        CompositionLocalProvider(LocalSupportingLayout provides false) { PlayerScreen(vm, powered) }
+                    }
+                }
             } else {
-                Column(Modifier.widthIn(max = 720.dp).fillMaxWidth().weight(1f)
-                    .verticalScroll(rememberScrollState()).padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.widthIn(max = if (supporting && page in setOf(ReceiverPage.HOME, ReceiverPage.TUNER, ReceiverPage.PLAYER, ReceiverPage.SETTINGS)) 1280.dp else 720.dp).fillMaxWidth().weight(1f)
+                    .verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     when(page) {
                         ReceiverPage.CONNECTION -> ConnectionControls(vm)
                         ReceiverPage.COMPATIBILITY -> CompatibilityScreen(vm)
@@ -79,30 +94,7 @@ fun ReceiverScreen(vm: ReceiverViewModel, settings: AppSettings, selectLanguage:
                                 if (scan.phase == DiscoveryPhase.FOUND) Text(tr(R.string.receivers_found, scan.receivers.size))
                                 TextButton(onClick = vm::reconnect) { Text(tr(R.string.connect_receiver)) }
                             }
-                            ExpandableVolume(state, preferences.volumeExpanded, settings::volumeExpanded) {
-                                VolumeControls(state, powered, vm)
-                            }
-                            val quick = QuickSources.available(QuickSources.ids(preferences, state.sources), state.sources)
-                            if (quick.isNotEmpty()) {
-                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                    Text(tr(R.string.favorites), style = MaterialTheme.typography.titleMedium,
-                                        modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                                    QuickSourceRow(quick, state.currentSource, powered, vm::source)
-                                }
-                            }
-                            val recent = QuickSources.available(listOfNotNull(preferences.lastSource), state.sources)
-                                .firstOrNull { it.id != state.currentSource?.id && quick.none { favorite -> favorite.id == it.id } }
-                            recent?.let {
-                                TextButton(onClick = { vm.source(it.id) }, enabled = powered) {
-                                    Text(tr(R.string.last_used_source, it.localized()))
-                                }
-                            }
-                            if (state.powerState == PowerState.ON) {
-                                if (PlayerSources.supported(state.currentSource?.id)) CompactNowPlaying(vm, powered)
-                                if (state.currentSource?.id == "TUNER") CompactTuner(vm)
-                            }
-                            ExpandableSources(state.sources, state.currentSource, powered,
-                                preferences.sourcesExpanded, settings::sourcesExpanded, vm::source)
+                            HomeDashboard(vm, settings, powered)
                         }
                     }
                     if (page == ReceiverPage.SETTINGS || page == ReceiverPage.ABOUT) Text(tr(R.string.direct_connection), style = MaterialTheme.typography.labelMedium,
@@ -112,9 +104,12 @@ fun ReceiverScreen(vm: ReceiverViewModel, settings: AppSettings, selectLanguage:
         }
     }
 }
+}
+}
+}
 @Composable
 internal fun Section(title: String, centered: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
-    OutlinedCard(Modifier.fillMaxWidth()) {
+    HiFiCard {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
             horizontalAlignment = if (centered) Alignment.CenterHorizontally else Alignment.Start) {
             Text(title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)

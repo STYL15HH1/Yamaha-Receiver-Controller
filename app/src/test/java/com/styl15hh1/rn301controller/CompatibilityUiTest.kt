@@ -60,6 +60,7 @@ class CompatibilityUiTest {
     }
     @Test fun settingsNavigationIsPassiveUntilExplicitGenerateAndBackReturnsToSettings() {
         render()
+        compose.onNodeWithTag("settings_category_RECEIVER").performClick()
         compose.onNodeWithText("Compatibility Report").performScrollTo().performClick()
         compose.onNodeWithText("Generate Report").assertExists()
         compose.runOnIdle { assertTrue(commands.isEmpty()); assertEquals(ReceiverPage.COMPATIBILITY, vm.page.value); vm.back() }
@@ -67,6 +68,7 @@ class CompatibilityUiTest {
     }
     @Test fun copyAndShareUseSameSanitizedPlainText() {
         render()
+        compose.onNodeWithTag("settings_category_RECEIVER").performClick()
         compose.onNodeWithText("Compatibility Report").performScrollTo().performClick()
         compose.onNodeWithText("Generate Report").performScrollTo().performClick()
         compose.waitForIdle()

@@ -3,6 +3,8 @@ package com.styl15hh1.rn301controller.data.settings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
+enum class DisplayLayout { AUTOMATIC, PHONE, TABLET }
+
 enum class Appearance { SYSTEM, LIGHT, DARK }
 object AppLanguages {
     val tags = listOf("en", "es", "de", "fr", "it", "pl", "ko", "ja")
@@ -18,14 +20,18 @@ interface SettingsStore {
 data class SettingsState(val language: String = "en", val appearance: Appearance = Appearance.SYSTEM,
     val quickSources: List<String> = emptyList(), val lastSource: String? = null,
     val quickSourcesConfigured: Boolean = false,
-    val volumeExpanded: Boolean = false, val sourcesExpanded: Boolean = false)
+    val volumeExpanded: Boolean = false, val sourcesExpanded: Boolean = false,
+    val displayLayout: DisplayLayout = DisplayLayout.AUTOMATIC, val keepScreenOn: Boolean = false)
 class AppSettings(private val store: SettingsStore) {
+    val presetNames = PresetNameStore(store)
     private val mutable = MutableStateFlow(SettingsState(
         AppLanguages.selection(store.read("language")),
         Appearance.entries.firstOrNull { it.name == store.read("appearance") } ?: Appearance.SYSTEM,
         QuickSources.decode(store.read("quick_sources")), store.read("last_source")?.takeIf { it.isNotBlank() }, store.read("quick_sources") != null,
         volumeExpanded = store.read("volume_expanded") == "true",
-        sourcesExpanded = store.read("sources_expanded") == "true"
+        sourcesExpanded = store.read("sources_expanded") == "true",
+        displayLayout = DisplayLayout.entries.firstOrNull { it.name == store.read("display_layout") } ?: DisplayLayout.AUTOMATIC,
+        keepScreenOn = store.read("keep_screen_on") == "true"
     ))
     init {
         // Persist the bounded migration once; preserve the key, order and explicit empty choice.
@@ -39,6 +45,14 @@ class AppSettings(private val store: SettingsStore) {
         val encoded = QuickSources.encode(ids.filter { it.isNotBlank() && it.length <= 128 })
         store.write("quick_sources", encoded)
         mutable.value = mutable.value.copy(quickSources = QuickSources.decode(encoded), quickSourcesConfigured = true)
+    }
+    fun displayLayout(value: DisplayLayout) {
+        store.write("display_layout", value.name)
+        mutable.value = mutable.value.copy(displayLayout = value)
+    }
+    fun keepScreenOn(value: Boolean) {
+        store.write("keep_screen_on", value.toString())
+        mutable.value = mutable.value.copy(keepScreenOn = value)
     }
     fun volumeExpanded(value: Boolean) {
         store.write("volume_expanded", value.toString())

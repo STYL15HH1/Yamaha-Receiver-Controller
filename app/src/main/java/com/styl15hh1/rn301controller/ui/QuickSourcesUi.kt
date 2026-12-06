@@ -6,6 +6,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -55,12 +56,16 @@ fun QuickSourceChoices(settings: AppSettings, sources: List<Source>, dismiss: ()
 @Composable
 fun QuickSourceRow(sources: List<Source>, current: Source?, enabled: Boolean, select: (String) -> Unit) {
     val visible = sources.take(QuickSources.MAX)
-    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        Row(Modifier.widthIn(max = (visible.size * 120).dp).fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            visible.forEach { source ->
-                CompactSourceTile(source, current?.id == source.id, enabled, select,
-                    Modifier.weight(1f))
+    if(visible.isEmpty()) return
+    BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        val fontScale=LocalDensity.current.fontScale.coerceAtLeast(1f)
+        val columns=SourceTileLayout.columns(maxWidth.value,fontScale)
+        Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(8.dp)) {
+            visible.chunked(columns).forEach { row ->
+                Row(Modifier.widthIn(max = (row.size * (if (LocalSupportingLayout.current) 340 else 120) * fontScale).dp).fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    row.forEach { source -> CompactSourceTile(source,current?.id==source.id,enabled,select,Modifier.weight(1f)) }
+                }
             }
         }
     }

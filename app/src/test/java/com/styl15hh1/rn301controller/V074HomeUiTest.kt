@@ -71,24 +71,29 @@ class V074HomeUiTest {
         commands.clear()
     }
     private fun knob()=compose.onNode(hasContentDescription("Rotary volume",substring=true))
+    private fun precision(label: String) {
+        val actions = knob().fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsActions.CustomActions]
+        compose.runOnIdle { assertTrue(actions.single { it.label == label }.action()) }
+    }
     private fun waitForAction() {
         compose.waitUntil(5000) {ShadowLooper.idleMainLooper(200, java.util.concurrent.TimeUnit.MILLISECONDS);!vm.busy.value && !vm.rotaryState.value.pending}
         compose.waitForIdle()
     }
-    @Test fun refreshedVolumePlacesValueBesideKnobOnPhone() {
+    @Test fun refreshedVolumeCentersNativeValueInsideKnobOnPhone() {
         setup(dark=true)
         compose.onNodeWithContentDescription("Expand volume").performClick()
         val valueBounds=compose.onNodeWithText("40").fetchSemanticsNode().boundsInRoot
         val knobBounds=knob().fetchSemanticsNode().boundsInRoot
-        assertTrue(valueBounds.right <= knobBounds.left)
+        assertEquals(knobBounds.center.x,valueBounds.center.x,1f)
+        assertEquals(knobBounds.center.y,valueBounds.center.y,1f)
         compose.onNodeWithText("Unmuted",substring=false).assertDoesNotExist()
-        compose.onNodeWithText("40 · Unmuted").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Collapse volume").assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription,"40 · Unmuted"))
         val headerBounds=compose.onNodeWithContentDescription("Collapse volume").fetchSemanticsNode().boundsInRoot
-        val muteBounds=compose.onNodeWithText("Mute").fetchSemanticsNode().boundsInRoot
+        val muteBounds=compose.onNodeWithContentDescription("Mute").fetchSemanticsNode().boundsInRoot
         assertTrue("Expanded content should fit in 300 dp", muteBounds.bottom-headerBounds.top <= 300f)
-        assertTrue(knobBounds.width >= 150f)
-        assertTrue(compose.onNodeWithContentDescription("Volume +").fetchSemanticsNode().boundsInRoot.height >= 48f)
-        compose.onNodeWithText("Mute").assertIsDisplayed()
+        assertTrue(knobBounds.width >= 128f)
+        assertTrue(compose.onNodeWithContentDescription("Mute").fetchSemanticsNode().boundsInRoot.height >= 48f)
+        compose.onNodeWithContentDescription("Mute").assertIsDisplayed()
         assertTrue(commands.isEmpty())
     }
     @Test @Config(qualifiers="en-rUS-w320dp-h891dp")
@@ -97,9 +102,10 @@ class V074HomeUiTest {
         compose.onNodeWithContentDescription("Expand volume").performClick()
         val valueBounds=compose.onNodeWithText("40").fetchSemanticsNode().boundsInRoot
         val knobBounds=knob().fetchSemanticsNode().boundsInRoot
-        assertTrue(valueBounds.bottom <= knobBounds.top)
-        compose.onNodeWithText("Mute").assertIsDisplayed()
-        compose.onNodeWithContentDescription("Volume +").performClick();waitForAction()
+        assertEquals(knobBounds.center.x,valueBounds.center.x,1f)
+        assertEquals(knobBounds.center.y,valueBounds.center.y,1f)
+        compose.onNodeWithContentDescription("Mute").assertIsDisplayed()
+        precision("Volume +");waitForAction()
         assertEquals(41,value)
     }
     private fun capture(name:String) {
@@ -129,13 +135,13 @@ class V074HomeUiTest {
     @Test fun expandedPrecisionAndMuteStillReachReceiverAndReconcile() {
         setup()
         compose.onNodeWithContentDescription("Expand volume").performClick()
-        compose.onNodeWithContentDescription("Volume +").performClick();waitForAction()
+        precision("Volume +");waitForAction()
         assertEquals(41,value)
-        compose.onNodeWithContentDescription("Volume −").performClick();waitForAction()
+        precision("Volume −");waitForAction()
         assertEquals(40,value)
-        compose.onNodeWithText("Mute",ignoreCase=false).performClick();waitForAction()
+        compose.onNodeWithContentDescription("Mute").performClick();waitForAction()
         assertTrue(mute)
-        compose.onNodeWithText("Unmute").performClick();waitForAction()
+        compose.onNodeWithContentDescription("Unmute").performClick();waitForAction()
         assertFalse(mute)
         assertEquals(listOf(41,40),commands.filterIsInstance<YamahaCommand.SetVolume>().map{it.volume.value})
         assertEquals(listOf(true,false),commands.filterIsInstance<YamahaCommand.Mute>().map{it.on})
@@ -186,7 +192,7 @@ class V074HomeUiTest {
     }
     @Test fun physicalSpotifyMetadataIsDeduplicatedAndNavigationExplicit() {
         setup()
-        compose.onNodeWithTag("spotify_now_playing_artwork").assertIsDisplayed()
+        compose.onNodeWithTag("spotify_now_playing_artwork", useUnmergedTree=true).assertIsDisplayed()
         compose.onAllNodesWithText("Give Me More").assertCountEquals(1)
         compose.onNodeWithText("KSK Mix House").assertIsDisplayed()
         compose.onNodeWithContentDescription("Pause").assertIsDisplayed()

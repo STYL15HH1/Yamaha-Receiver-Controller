@@ -1,0 +1,11 @@
+<resources>
+    <style name="Theme.RN301" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowBackground">#0B1215</item>
+        <item name="android:windowSplashScreenBackground">#0B1215</item>
+        <item name="android:colorAccent">#8DE8D0</item>
+    </style>
+</resources>

@@ -2,6 +2,9 @@ package com.styl15hh1.rn301controller.ui
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.getValue
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
@@ -25,30 +28,30 @@ import com.styl15hh1.rn301controller.data.model.Source
 internal fun CompactSourceTile(source: Source, selected: Boolean, enabled: Boolean,
     select: (String) -> Unit, modifier: Modifier = Modifier) {
     val label = source.localized()
-    val height = (68 * LocalDensity.current.fontScale.coerceAtLeast(1f)).dp
+    val height = (72 * LocalDensity.current.fontScale.coerceAtLeast(1f)).dp
     val colors = MaterialTheme.colorScheme
     val container by animateColorAsState(if (selected) colors.primaryContainer else colors.surfaceContainerLow)
     FilterChip(shape = MaterialTheme.shapes.small,
         border = BorderStroke(1.dp, if (selected && enabled) colors.primary else colors.outlineVariant),
-        colors = FilterChipDefaults.filterChipColors(containerColor = container,
-            selectedContainerColor = container, selectedLabelColor = colors.primary,
+        colors = FilterChipDefaults.filterChipColors(containerColor = Color.Transparent,
+            selectedContainerColor = Color.Transparent, labelColor = colors.onSurface, selectedLabelColor = colors.primary,
             selectedLeadingIconColor = colors.primary,
             disabledContainerColor = colors.surfaceContainerLow,
             disabledSelectedContainerColor = colors.surfaceContainerLow),
         selected = selected, enabled = enabled && source.selectable,
-        modifier = modifier.height(height).semantics { contentDescription = label },
+        modifier = modifier.height(height).background(Brush.linearGradient(listOf(container, colors.background)), MaterialTheme.shapes.small).semantics { contentDescription = label },
         onClick = { select(source.id) },
         label = {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center) {
                 if (source.id != "Spotify")
-                    Icon(painterResource(sourceDrawable(source.id)), null, Modifier.size(22.dp))
+                    Icon(painterResource(sourceDrawable(source.id)), null, Modifier.size(28.dp), tint = if (enabled && source.selectable) colors.primary else colors.onSurfaceVariant)
                 if (source.id == "Spotify") Image(painterResource(R.drawable.spotify_wordmark), null,
-                    Modifier.widthIn(max = 64.dp).fillMaxWidth().height(24.dp),
-                    colorFilter = ColorFilter.tint(LocalContentColor.current), contentScale = ContentScale.Fit)
+                    Modifier.widthIn(max = 84.dp).fillMaxWidth().height(24.dp),
+                    colorFilter = ColorFilter.tint(if (enabled && source.selectable) colors.primary else colors.onSurfaceVariant), contentScale = ContentScale.Fit)
                 else Text(label, maxLines = 2, overflow = TextOverflow.Ellipsis,
                     textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.labelSmall)
+                    style = MaterialTheme.typography.labelMedium)
             }
         },
         leadingIcon = null)

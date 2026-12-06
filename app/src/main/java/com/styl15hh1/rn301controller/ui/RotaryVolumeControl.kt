@@ -85,8 +85,8 @@ fun RotaryVolumeControl(
         }, contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val radius = size.minDimension / 2
-            drawCircle(colors.surfaceContainerHighest, radius * 0.84f)
-            drawCircle(if (state.active) colors.primaryContainer else colors.surfaceContainer, radius * 0.70f)
+            drawCircle(colors.outlineVariant, radius * 0.84f)
+            drawCircle(if (state.active) colors.primaryContainer else colors.surface, radius * 0.76f)
             drawCircle(colors.outlineVariant, radius * 0.84f, style = Stroke(1.dp.toPx()))
             val sweep = (((state.value ?: 0) * RotaryVolumePolicy.DEGREES_PER_STEP) % 360).toFloat()
             drawArc(colors.primary, -90f, sweep, false,

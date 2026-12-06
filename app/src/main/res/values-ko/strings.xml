@@ -1,6 +1,5 @@
 <resources>
     <string name="connected">연결됨</string>
-    <string name="connected_at">연결됨 · %1$s</string>
     <string name="connecting">연결 중…</string>
     <string name="receiver_unavailable">리시버에 연결할 수 없습니다</string>
     <string name="disconnected">리시버 연결 끊김</string>
@@ -58,7 +57,6 @@
     <string name="test_connection">연결 테스트</string>
     <string name="back">뒤로</string>
     <string name="ui_selected">선택됨</string>
-    <string name="ui_not_selected">선택되지 않음</string>
     <string name="now_playing">지금 재생 중</string>
     <string name="open_player">재생 화면 열기</string>
     <string name="stop">정지</string>
@@ -78,7 +76,6 @@
     <string name="playback_unknown">재생 상태를 확인할 수 없습니다</string>
     <string name="tuner_inactive">튜너가 활성화되어 있지 않습니다.</string>
     <string name="select_tuner">튜너 선택</string>
-    <string name="band_unavailable">주파수 대역 정보 없음</string>
     <string name="seeking">방송국 검색 중…</string>
     <string name="frequency_unavailable">주파수 정보 없음</string>
     <string name="waiting_tuner">튜너 정보 대기 중</string>
@@ -92,7 +89,6 @@
     <string name="next">다음</string>
     <string name="presets">프리셋</string>
     <string name="no_presets">저장된 프리셋이 없습니다.</string>
-    <string name="preset_fallback">프리셋 목록이 없습니다. 바로가기 1–8은 확인되지 않았습니다.</string>
     <string name="waiting_presets">리시버의 프리셋 목록 대기 중</string>
     <string name="refresh_tuner">튜너 새로고침</string>
     <string name="fm_range">%1$s – %2$s · %3$s 간격</string>
@@ -154,14 +150,12 @@
     <string name="tuning_range_unavailable">튜닝 범위를 확인할 수 없습니다</string>
     <string name="tuning_frequency">주파수</string>
     <string name="tuning_invalid">수신기의 주파수 범위와 간격에 맞는 값을 입력하세요.</string>
-    <string name="reception">수신 모드</string>
     <string name="reception_auto">자동</string>
     <string name="reception_mono">모노</string>
     <string name="band_fm">FM</string>
     <string name="band_am">AM</string>
     <string name="receiver_information">수신기 정보</string>
     <string name="firmware_version">펌웨어: %1$s</string>
-    <string name="rds_clock">RDS 시각: %1$s</string>
     <string name="expand_volume">볼륨 펼치기</string>
     <string name="collapse_volume">볼륨 접기</string>
     <string name="muted">음소거됨</string>
@@ -223,4 +217,34 @@
     <string name="report_network">네트워크 소스</string>
     <string name="report_diagnostics">진단</string>
     <string name="widget_stereo">스테레오</string>
+    <string name="display_layout">화면 레이아웃</string>
+    <string name="layout_automatic">자동</string>
+    <string name="layout_phone">휴대전화</string>
+    <string name="layout_tablet">태블릿</string>
+    <string name="keep_screen_on">앱이 표시되는 동안 화면 켜짐 유지</string>
+    <string name="widget_appearance">위젯 모양</string>
+    <string name="display_appearance">화면 및 모양</string>
+    <string name="network_connection">네트워크 연결</string>
+    <string name="widget_settings">위젯</string>
+    <string name="favorites_count">%1$d / %2$d개 선택됨</string>
+
+    <string name="station_name_title">프리셋 %1$d 이름</string>
+    <string name="station_name">방송국 이름</string>
+    <string name="station_name_limit">최대 40자. 이 기기에만 저장됩니다.</string>
+    <string name="station_name_invalid">제어 문자 없이 최대 40자를 입력하세요.</string>
+    <string name="station_rds_unavailable">이 프리셋에 확인된 RDS 이름이 없습니다.</string>
+    <string name="station_rds_value">RDS: %1$s</string>
+    <string name="station_use_rds">RDS 이름 사용</string>
+    <string name="station_remove_name">사용자 지정 이름 삭제</string>
+    <string name="station_changed">수신기 또는 저장된 주파수가 변경되었습니다. 편집기를 다시 여세요.</string>
+    <string name="station_receiver_title">로컬 이름용 수신기</string>
+    <string name="station_receiver_explanation">이름이 속한 수신기를 선택하거나 로컬 프로필을 만드세요. 식별할 수 없으면 다시 연결한 후 선택하세요. IP 주소는 식별 정보로 사용하지 않습니다.</string>
+    <string name="station_receiver_name">수신기 로컬 이름</string>
+    <string name="station_receiver_create">프로필 만들기</string>
+    <string name="station_edit_name">방송국 이름 편집</string>
+    <string name="station_edit_hint">프리셋을 길게 눌러 로컬 이름을 편집하세요.</string>
+    <string name="station_choose_receiver">로컬 이름용 수신기 선택</string>
+    <string name="station_receiver_selected">로컬 이름: %1$s</string>
+    <string name="station_save">저장</string>
+    <string name="station_cancel">취소</string>
 </resources>
