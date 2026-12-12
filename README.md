@@ -2,37 +2,56 @@
 
 A native **Android controller for compatible Yamaha network receivers**, built around the **Yamaha legacy XML API**. **Yamaha R-N301** is the primary physically verified receiver. Control volume, sources, DLNA media and Internet Radio directly through the receiver, without an application cloud backend, Yamaha account or Spotify account integration in the app.
 
-**Release Candidate: v1.3.0 (code 18) · Android 8.0+ · Eight languages · MIT**
+**Stable Release: v1.3.0 (code 18) · Android 8.0+ · Eight languages · MIT**
 
 [Download from GitHub Releases](https://github.com/STYL15HH1/Yamaha-Receiver-Controller/releases) · [v1.3.0 release notes](docs/v1.3.0/RELEASE_NOTES.md) · [Protocol documentation](docs/YAMAHA_PROTOCOL.md)
 
 **Independent open-source project. Not affiliated with or endorsed by Yamaha Corporation.**
 
-The v1.3.0 candidate is unpublished and awaits final physical acceptance. The Releases link lists published versions; it does not imply that this candidate is available there.
+Version 1.3.0 was released on December 6, 2026, following successful automated validation and physical acceptance.
 
 ## Screenshots
 
-The gallery below is **historical v1.2.0 imagery**, not the redesigned v1.3.0 interface. Existing files are preserved. The [v1.3.0 screenshot plan](docs/v1.3.0/M5.2_RELEASE_PREPARATION.md#screenshot-inventory) identifies native offline reference previews and the physical captures planned for final acceptance.
+Explore the v1.3.0 interface below. Images marked **Native preview** are rendered from the application UI with offline sample data, not physical-device captures. The physical widget capture shows the unchanged widget carried forward from v1.2.0. Click any image for its full-resolution version.
+
+### Phone Experience
 
 <table>
 <tr>
-  <td align="center" valign="top"><img src="docs/screenshots/Screenshot_20260929_093550_Yamaha%20Receiver%20Controller.jpg" width="220" alt="Home &amp; rotary volume"><br><strong>Home &amp; rotary volume</strong></td>
-  <td align="center" valign="top"><img src="docs/screenshots/Yamaha-Receiver-Controller-Tuner-v1.2.0.jpg" width="220" alt="Tuner &amp; presets"><br><strong>Tuner &amp; presets</strong></td>
-  <td align="center" valign="top"><img src="docs/screenshots/Yamaha-Receiver-Controller-Tuner-RDS-v1.2.0.jpg" width="220" alt="Tuner / RDS"><br><strong>Tuner / RDS</strong></td>
-  <td align="center" valign="top"><img src="docs/screenshots/Screenshot_20260929_093638_Yamaha%20Receiver%20Controller.jpg" width="220" alt="Source selection"><br><strong>Source selection</strong></td>
-</tr>
-<tr>
-  <td align="center" valign="top"><img src="docs/screenshots/Screenshot_20260929_093648_Yamaha%20Receiver%20Controller.jpg" width="220" alt="Application language"><br><strong>Application language</strong></td>
-  <td align="center" valign="top"><img src="docs/screenshots/Screenshot_20260929_093705_Yamaha%20Receiver%20Controller.jpg" width="220" alt="Net Radio catalogue"><br><strong>Net Radio catalogue</strong></td>
-  <td align="center" valign="top"><img src="docs/screenshots/Screenshot_20260929_093717_Yamaha%20Receiver%20Controller.jpg" width="220" alt="Four Favorites"><br><strong>Four Favorites</strong></td>
-  <td align="center" valign="top"><img src="docs/screenshots/Screenshot_20260929_093727_Yamaha%20Receiver%20Controller.jpg" width="220" alt="Compact Home &amp; Spotify"><br><strong>Compact Home &amp; Spotify</strong></td>
-</tr>
-<tr>
-  <td align="center" valign="top"><img src="docs/screenshots/Yamaha-Receiver-Controller-Widget-v1.2.0.jpg" width="220" alt="Home Screen Widget"><br><strong>Home Screen Widget</strong></td>
+  <td align="center" valign="top"><a href="docs/screenshots/v1.3.0/phone-home-spotify.png"><img src="docs/screenshots/v1.3.0/phone-home-spotify.png" width="220" alt="Home with Spotify — Native preview"></a><br><strong>Home with Spotify</strong><br><sub>Native preview</sub></td>
+  <td align="center" valign="top"><a href="docs/screenshots/v1.3.0/phone-tuner-preset-names.png"><img src="docs/screenshots/v1.3.0/phone-tuner-preset-names.png" width="220" alt="Personalized Tuner — Native preview"></a><br><strong>Personalized Tuner</strong><br><sub>Native preview</sub></td>
+  <td align="center" valign="top"><a href="docs/screenshots/v1.3.0/phone-now-playing.png"><img src="docs/screenshots/v1.3.0/phone-now-playing.png" width="220" alt="Now Playing — Native preview"></a><br><strong>Now Playing</strong><br><sub>Native preview</sub></td>
+  <td align="center" valign="top"><a href="docs/screenshots/v1.3.0/phone-settings.png"><img src="docs/screenshots/v1.3.0/phone-settings.png" width="220" alt="Settings — Native preview"></a><br><strong>Settings</strong><br><sub>Native preview</sub></td>
 </tr>
 </table>
 
-Final v1.2.0 Widget and Tuner captures are shown alongside earlier screenshots from that release period. Images retain their supplied content and proportions. Radio metadata and catalogue contents come from the receiver and may vary.
+### Tablet Experience
+
+<table>
+<tr>
+  <td align="center" valign="top"><a href="docs/screenshots/v1.3.0/tablet-home-spotify.png"><img src="docs/screenshots/v1.3.0/tablet-home-spotify.png" width="480" alt="Home with Spotify — Native preview"></a><br><strong>Home with Spotify</strong><br><sub>Native preview</sub></td>
+  <td align="center" valign="top"><a href="docs/screenshots/v1.3.0/tablet-tuner-manual-tuning.png"><img src="docs/screenshots/v1.3.0/tablet-tuner-manual-tuning.png" width="480" alt="Tuner &amp; Manual Tuning — Native preview"></a><br><strong>Tuner &amp; Manual Tuning</strong><br><sub>Native preview</sub></td>
+</tr>
+<tr>
+  <td align="center" valign="top"><a href="docs/screenshots/v1.3.0/tablet-settings.png"><img src="docs/screenshots/v1.3.0/tablet-settings.png" width="480" alt="Adaptive Settings — Native preview"></a><br><strong>Adaptive Settings</strong><br><sub>Native preview</sub></td>
+  <td align="center" valign="top"><a href="docs/screenshots/v1.3.0/tablet-now-playing.png"><img src="docs/screenshots/v1.3.0/tablet-now-playing.png" width="480" alt="Now Playing — Native preview"></a><br><strong>Now Playing</strong><br><sub>Native preview</sub></td>
+</tr>
+</table>
+
+### Additional Features
+
+<table>
+<tr>
+  <td align="center" valign="top"><a href="docs/screenshots/v1.3.0/net-radio-catalogue.png"><img src="docs/screenshots/v1.3.0/net-radio-catalogue.png" width="480" alt="NET RADIO catalogue — Native preview"></a><br><strong>NET RADIO catalogue</strong><br><sub>Native preview</sub></td>
+  <td align="center" valign="top"><a href="docs/screenshots/v1.3.0/server-dlna-browser.png"><img src="docs/screenshots/v1.3.0/server-dlna-browser.png" width="480" alt="SERVER / DLNA browser — Native preview"></a><br><strong>SERVER / DLNA browser</strong><br><sub>Native preview</sub></td>
+</tr>
+</table>
+
+<table>
+<tr>
+  <td align="center" valign="top"><a href="docs/screenshots/v1.3.0/home-screen-widget.jpg"><img src="docs/screenshots/v1.3.0/home-screen-widget.jpg" width="480" alt="Home Screen Widget — Physical capture · unchanged widget"></a><br><strong>Home Screen Widget</strong><br><sub>Physical capture · unchanged widget</sub></td>
+</tr>
+</table>
 
 ## New in v1.3.0
 
@@ -134,14 +153,14 @@ Manual connection is available when the network blocks multicast discovery.
 
 ## Installation
 
-1. Once v1.3.0 is physically accepted and published, open [GitHub Releases](https://github.com/STYL15HH1/Yamaha-Receiver-Controller/releases).
-2. Download the signed **Yamaha-Receiver-Controller-v1.3.0.apk** release asset. Until publication, only explicitly supplied test candidates should be used for testing.
+1. Open [GitHub Releases](https://github.com/STYL15HH1/Yamaha-Receiver-Controller/releases).
+2. Download the signed **Yamaha-Receiver-Controller-v1.3.0.apk** release asset.
 3. Open the APK on your phone or tablet and, when prompted, allow installation from the trusted browser or file manager.
 4. Discover your receiver or enter its address in Settings.
 
 Android may display security or Play Protect warnings for applications installed outside Google Play. Verify the download source and review any warning before proceeding; do not disable Play Protect globally.
 
-The v1.3.0 candidate keeps the existing package and production signing identity and increases versionCode from 17 to 18, allowing an in-place update from signed v1.2.0. Install over the existing application to retain local settings; do not uninstall first. Final device-level upgrade/persistence acceptance is pending. Updates require the same package and signing identity. A differently signed development installation cannot be updated in place with the production APK; uninstalling it removes local settings.
+Version 1.3.0 keeps the existing package and production signing identity and increases versionCode from 17 to 18, allowing an in-place update from signed v1.2.0. Install over the existing application to retain local settings; do not uninstall first. Physical upgrade and persistence testing completed successfully. Updates require the same package and signing identity. A differently signed development installation cannot be updated in place with the production APK; uninstalling it removes local settings.
 
 ## Net Radio and YTuner
 
